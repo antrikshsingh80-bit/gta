@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>CRIME CITY — Open World</title>
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "./js/vendor/three.module.js",
+    "three/addons/": "./js/vendor/addons/"
+  }
+}
+</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="vhs"></div>
+
+<div id="ui">
+  <!-- HUD -->
+  <div id="hud" class="hidden">
+    <div id="topright">
+      <div id="money">$0</div>
+      <div id="stars"></div>
+      <div id="cashfx"></div>
+    </div>
+    <div id="botleft">
+      <div id="mmwrap"><canvas id="mm" width="220" height="220"></canvas><div id="mmbtn">MINIMAP</div></div>
+      <div id="bars">
+        <div class="bar"><i id="hpFill"></i></div>
+        <div class="bar"><i id="arFill"></i></div>
+      </div>
+    </div>
+    <div id="botright">
+      <div id="wpn">FISTS</div>
+      <div id="ammo"></div>
+      <div id="gren">GRENADES × 0</div>
+    </div>
+    <div id="cross"><i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i></div>
+    <div id="sub"></div>
+    <div id="mtitle"></div>
+    <div id="hint"></div>
+    <div id="toasts"></div>
+    <div id="dmgv"></div>
+    <div id="dmgv2"></div>
+    <div id="wasted">WASTED</div>
+    <div id="speedo" class="hidden"><span id="spdval">0</span><small>km/h</small></div>
+  </div>
+
+  <!-- pause -->
+  <div id="pause" class="hidden">
+    <div class="panel">
+      <h2>CRIME CITY</h2>
+      <div class="sub2">PAUSED — FREE ROAM OPEN WORLD</div>
+      <div class="cols">
+        <div>
+          <h3>Controls</h3>
+          <div class="k"><span>Move / Sprint / Jump</span><b>W A S D / Shift / Space</b></div>
+          <div class="k"><span>Crouch</span><b>C</b></div>
+          <div class="k"><span>Look around</span><b>Mouse (click to lock)</b></div>
+          <div class="k"><span>Fire / Aim</span><b>LMB / RMB</b></div>
+          <div class="k"><span>Switch weapon</span><b>1-6 / Wheel</b></div>
+          <div class="k"><span>Reload</span><b>R</b></div>
+          <div class="k"><span>Grenade</span><b>G</b></div>
+        </div>
+        <div>
+          <h3>&nbsp;</h3>
+          <div class="k"><span>Enter / exit vehicle</span><b>F</b></div>
+          <div class="k"><span>Interact (missions/pickups)</span><b>E</b></div>
+          <div class="k"><span>Horn</span><b>H</b></div>
+          <div class="k"><span>Big map + GPS</span><b>M</b></div>
+          <div class="k"><span>Skip time forward</span><b>T</b></div>
+          <div class="k"><span>Pause</span><b>Esc</b></div>
+          <div class="k"><span>Camera fallback (no mouse-lock)</span><b>Drag RMB / Arrows</b></div>
+        </div>
+      </div>
+      <h3>Settings</h3>
+      <label>Mouse sensitivity <input type="range" id="setSens" min="0.3" max="3" step="0.1" value="1"></label>
+      <label>Invert vertical mouse <input type="checkbox" id="setInvert"></label>
+      <label>Shadow quality
+        <select id="setShadow"><option value="2">High (2048)</option><option value="1" selected>Medium (1024)</option><option value="0">Off</option></select>
+      </label>
+      <label>Draw distance
+        <select id="setDraw"><option value="420">Far</option><option value="300" selected>Medium</option><option value="180">Near (fast)</option></select>
+      </label>
+      <label>Crowd density
+        <select id="setCrowd"><option value="1.4">High</option><option value="1" selected>Medium</option><option value="0.5">Low</option></select>
+      </label>
+      <label>Bloom / glow
+        <select id="setBloom"><option value="1" selected>On</option><option value="0">Off</option></select>
+      </label>
+      <div class="stats">
+        <div>MONEY <b id="stMoney">$0</b></div>
+        <div>KILLS <b id="stKills">0</b></div>
+        <div>CARS STOLEN <b id="stCars">0</b></div>
+        <div>MISSIONS <b id="stMissions">0/8</b></div>
+        <div>TIME <b id="stTime">12:00</b></div>
+      </div>
+      <div class="btns">
+        <button id="btnResume">RESUME</button>
+        <button class="alt" id="btnRestart">RESTART</button>
+        <button class="alt" id="btnSave">SAVE</button>
+        <button class="alt" id="btnLoad">LOAD</button>
+      </div>
+      <div class="foot">TIP: Look for yellow mission markers on the minimap. Steal cars with F, rob pedestrians, evade the police and climb the wanted level. Visit your safehouse (green blip) to save progress. Press M for the full map — the gold line shows GPS to your objective.</div>
+    </div>
+  </div>
+
+  <div id="bigmap" class="hidden">
+    <div class="cap">LOS SANTOS COUNTY — PRESS M TO CLOSE</div>
+    <canvas id="bmc" width="1024" height="1024"></canvas>
+  </div>
+
+  <!-- title / loading -->
+  <div id="load">
+    <h1>CRIME<br><span>CITY</span></h1>
+    <div class="tag">an open-world sandbox &nbsp;·&nbsp; three.js &nbsp;·&nbsp; pbr lighting</div>
+    <div id="loadbar"><div id="loadfill"></div></div>
+    <div id="loadtxt">INITIALIZING…</div>
+    <button id="playbtn">▶ CLICK TO PLAY</button>
+    <div class="tips" id="tipbox">
+      <b>WASD</b> move &nbsp;·&nbsp; <b>SHIFT</b> sprint &nbsp;·&nbsp; <b>SPACE</b> jump &nbsp;·&nbsp; <b>MOUSE</b> look &nbsp;·&nbsp; <b>LMB</b> shoot &nbsp;·&nbsp; <b>RMB</b> aim<br>
+      <b>F</b> steal cars &nbsp;·&nbsp; <b>1-6</b> weapons &nbsp;·&nbsp; <b>G</b> grenade &nbsp;·&nbsp; <b>E</b> interact &nbsp;·&nbsp; <b>M</b> map &nbsp;·&nbsp; <b>ESC</b> pause
+    </div>
+  </div>
+</div>
+
+<script type="module" src="js/main.js"></script>
+  <div id="shop" class="hidden">
+    <div class="shop-panel">
+      <div class="shop-head"><span id="shopTitle">SHOP</span><span id="shopCash">$0</span><button id="shopCloseBtn" title="Close">✕</button></div>
+      <div id="shopList"></div>
+      <div class="shop-foot">Press <b>E</b> or <b>Esc</b> to leave</div>
+    </div>
+  </div>
+</body>
+</html>
